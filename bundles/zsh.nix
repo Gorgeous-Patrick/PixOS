@@ -52,7 +52,7 @@ in
             echo Welcome to PixOS!
           '';
           shellAliases = {
-            ls = "eza --icons";
+            ls = "eza --icons auto";
             ll = "ls -l";
             lt = "ls --tree";
             la = "ls -a";
