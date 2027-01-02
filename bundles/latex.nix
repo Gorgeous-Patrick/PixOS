@@ -16,14 +16,20 @@ let
   cfg = config.pixos.bundles.latex;
 in
 {
-  options.pixos.bundles.latex.enable =
-    lib.mkEnableOption "LaTeX toolchain (full TeX Live, latexmk, biber) + PDF viewer";
+  options.pixos.bundles.latex = {
+    enable = lib.mkEnableOption "LaTeX toolchain (full TeX Live, latexmk, biber) + PDF viewer";
+    viewer.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = pkgs.stdenv.isLinux;
+      description = "Install Zathura alongside TeX Live (disable on headless hosts).";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages =
       # scheme-full: latexmk, biber, and every CTAN package are included.
       [ pkgs.texliveFull ]
       # vimtex's zathura view_method needs zathura; Linux GUI hosts only.
-      ++ lib.optional pkgs.stdenv.isLinux pkgs.zathura;
+      ++ lib.optional cfg.viewer.enable pkgs.zathura;
   };
 }

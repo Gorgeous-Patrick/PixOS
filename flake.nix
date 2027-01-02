@@ -349,6 +349,17 @@
         default = pixosMinimalRootPkgs;
         server-iso = self.nixosConfigurations.iso-server.config.system.build.isoImage;
         home-vpn-image = self.nixosConfigurations.home-vpn.config.system.build.images.qemu;
+        # A self-contained disk for Proxmox; the QEMU runner is separate.
+        dev-vm-image = import "${nixpkgs}/nixos/lib/make-disk-image.nix" {
+          inherit pkgs;
+          inherit (nixpkgs) lib;
+          config = self.nixosConfigurations.dev-vm.config;
+          format = "qcow2";
+          partitionTableType = "legacy";
+          diskSize = "auto";
+          additionalSpace = "16G";
+          copyChannel = false;
+        };
       };
 
       packages.${darwinSystem} = {
@@ -407,6 +418,20 @@
 
       # NixOS hosts
       nixosConfigurations = {
+        # Headless development workstation, distinct from the LAN VPN router.
+        dev-vm = mkNixosHost {
+          hostModule = ./hosts/dev-vm/configuration.nix;
+          homeModule = ./home/dev-vm.nix;
+          bundles = [
+            "git"
+            "zsh"
+            "nvim"
+            "latex"
+            "claude-code"
+            "web-dev"
+          ];
+        };
+
         # Headless Tailscale subnet router, no Home Manager or GUI.
         home-vpn = nixpkgs.lib.nixosSystem {
           inherit system;
